@@ -1,0 +1,33 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-tcs-navy: #0B2545;
+  --color-tcs-blue: #1D4E89;
+  --color-tcs-sky: #EFF6FF;
+  --color-tcs-orange: #F97316;
+  --color-tcs-orange-dark: #EA580C;
+}
+
+@keyframes kenburns {
+  0% {
+    transform: scale(1) translate(0, 0);
+  }
+  50% {
+    transform: scale(1.09) translate(-1%, -1%);
+  }
+  100% {
+    transform: scale(1) translate(0, 0);
+  }
+}
+
+.animate-kenburns {
+  animation: kenburns 18s ease-in-out infinite;
+}
+
+.photo-card-zoom {
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .photo-card-zoom {
+  transform: scale(1.07);
+}
