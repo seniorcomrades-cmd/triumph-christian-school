@@ -6,7 +6,7 @@ import multipart from '@fastify/multipart';
 import 'dotenv/config';
 import { db } from './db/index.js';
 import * as schema from './db/schema.js';
-import { eq, desc } from 'drizzle-orm';
+import { eq, desc, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -67,6 +67,7 @@ app.post('/api/upload', async (req, reply) => {
 
 // --- Staff Login ---
 app.post('/api/auth/setup', async (req, reply) => {
+  await db.execute(sql`CREATE TABLE IF NOT EXISTS users (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), name text NOT NULL, email text NOT NULL UNIQUE, password_hash text NOT NULL, role text NOT NULL DEFAULT 'staff', created_at timestamp DEFAULT now())`);
   const existing = await db.select().from(schema.users).limit(1);
   if (existing.length > 0) return reply.code(403).send({ message: 'Setup already done' });
   const passwordHash = await argon2.hash('Triumph2026!');
