@@ -66,6 +66,13 @@ app.post('/api/upload', async (req, reply) => {
 });
 
 // --- Staff Login ---
+app.post('/api/auth/setup', async (req, reply) => {
+  const existing = await db.select().from(schema.users).limit(1);
+  if (existing.length > 0) return reply.code(403).send({ message: 'Setup already done' });
+  const passwordHash = await argon2.hash('Triumph2026!');
+  await db.insert(schema.users).values({ name: 'Director', email: 'director@triumphchristianschool.org', passwordHash, role: 'admin' });
+  return { message: 'Director created. Login now.' };
+});
 app.post('/api/auth/login', async (req, reply) => {
   const { email, password } = req.body as any;
   const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
