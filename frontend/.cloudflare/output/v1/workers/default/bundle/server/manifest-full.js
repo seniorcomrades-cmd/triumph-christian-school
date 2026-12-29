@@ -9,7 +9,7 @@ return {
 	app_path: "_app",
 	assets: new Set(["images/chapel-service.jpg","images/chapel-worship.jpg","images/crafts-exhibition.jpg","images/hero-campus.jpg","images/kindergarten-dance.jpg","images/logo.png","images/primary-dance.jpg","robots.txt"]),
 	mime_types: {".jpg":"image/jpeg",".png":"image/png",".txt":"text/plain"},
-	client: {start:"_app/immutable/entry/start.Oh_lrI5B.js",app:"_app/immutable/entry/app.BvPtCc4g.js",imports:["_app/immutable/entry/start.Oh_lrI5B.js","_app/immutable/entry/payload.DSmR2FwN.js","_app/immutable/chunks/Tajvzt7p.js","_app/immutable/chunks/Da5Ey3AU.js","_app/immutable/chunks/CeC-QrYr.js","_app/immutable/chunks/DA3_XdwX.js","_app/immutable/chunks/B0h0_OaK.js","_app/immutable/entry/app.BvPtCc4g.js"],stylesheets:[],fonts:[],uses_env_dynamic_public:false},
+	client: {start:"_app/immutable/entry/start.Oh_lrI5B.js",app:"_app/immutable/entry/app.Dqbvoo9u.js",imports:["_app/immutable/entry/start.Oh_lrI5B.js","_app/immutable/entry/payload.DSmR2FwN.js","_app/immutable/chunks/Tajvzt7p.js","_app/immutable/chunks/Da5Ey3AU.js","_app/immutable/chunks/CeC-QrYr.js","_app/immutable/chunks/DA3_XdwX.js","_app/immutable/chunks/B0h0_OaK.js","_app/immutable/entry/app.Dqbvoo9u.js"],stylesheets:[],fonts:[],uses_env_dynamic_public:false},
 	
 	nodes: [
 		__memo(() => import('./nodes/0.js')),
