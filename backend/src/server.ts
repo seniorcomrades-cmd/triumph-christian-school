@@ -89,6 +89,9 @@ app.post('/api/auth/login', async (req, reply) => {
   sameSite: 'none',
   maxAge: 60 * 60 * 24 * 7
 })
+    return { token };
+}
+);
 
 // --- Admissions ---
 app.post('/api/admissions', async (req, reply) => {
