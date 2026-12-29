@@ -1,4 +1,4 @@
-export const API_BASE = 'http://localhost:4000/api';
+export const API_BASE = 'https://triumph-christian-school.onrender.com/api';
 
 export async function postJson<T>(endpoint: string, payload: unknown): Promise<T> {
   const res = await fetch(`${API_BASE}${endpoint}`, {
