@@ -18,11 +18,11 @@ import { sendSchoolMail } from './services/mail.js';
 const { donations, studentAdmissions, recruitmentApplications, users } = schema;
 
 const app = Fastify({ logger: true });
-
 await app.register(cors, {
-  origin: ['http://localhost:5173', 'http://127.0.0.1:5173'],
+  origin: ['http://localhost:5173', 'http://127.0.0.1:5173', 'https://triumph-christian-school.seniorcomrades.workers.dev', 'https://triumph-christian-school.onrender.com'],
   credentials: true,
 });
+
 await app.register(cookie);
 await app.register(jwt, {
   secret: process.env.JWT_SECRET || 'triumph-dev-secret-change-me',
