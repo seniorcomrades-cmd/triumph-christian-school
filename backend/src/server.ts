@@ -93,6 +93,21 @@ app.post('/api/auth/login', async (req, reply) => {
 }
 );
 
+
+// --- SITE CONTENT / FEES CMS ---
+app.get('/api/content/fees', async () => {
+  await db.execute(sql`CREATE TABLE IF NOT EXISTS site_content (key text PRIMARY KEY, title text, content jsonb NOT NULL DEFAULT '{}', updated_at timestamp DEFAULT now())`);
+  const rows: any = await db.execute(sql`SELECT content FROM site_content WHERE key='fees'`);
+  return rows[0]?.content || { registrationFee: 50000, rows: [], note: "" };
+});
+
+app.put('/api/content/fees', { preHandler: requireStaff }, async (req, reply) => {
+  const content = req.body as any;
+  await db.execute(sql`CREATE TABLE IF NOT EXISTS site_content (key text PRIMARY KEY, title text, content jsonb NOT NULL DEFAULT '{}', updated_at timestamp DEFAULT now())`);
+  await db.execute(sql`INSERT INTO site_content (key, title, content, updated_at) VALUES ('fees','School Fees', ${JSON.stringify(content)}::jsonb, NOW()) ON CONFLICT (key) DO UPDATE SET content = EXCLUDED.content, updated_at = NOW()`);
+  return content;
+});
+
 // --- Admissions ---
 app.post('/api/admissions', async (req, reply) => {
   const body = req.body as any;
