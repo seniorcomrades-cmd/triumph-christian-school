@@ -82,9 +82,13 @@ app.post('/api/auth/login', async (req, reply) => {
   const ok = await argon2.verify(user.passwordHash, password);
   if (!ok) return reply.status(401).send({ message: 'Invalid email or password' });
   const token = await reply.jwtSign({ id: user.id, email: user.email, role: user.role, fullName: user.name });
-  reply.setCookie('tcs_token', token, { path: '/', httpOnly: true, sameSite: 'lax' });
-  return { user: { fullName: user.name, role: user.role, email: user.email } };
-});
+  reply.setCookie('tcs_token', token, {
+  path: '/',
+  httpOnly: true,
+  secure: true,
+  sameSite: 'none',
+  maxAge: 60 * 60 * 24 * 7
+})
 
 // --- Admissions ---
 app.post('/api/admissions', async (req, reply) => {
