@@ -1,0 +1,81 @@
+<script>
+  let email = $state("director@triumphchristianschool.org");
+  let password = $state("");
+  let loginMsg = $state("");
+  let loggedIn = $state(false);
+  let currentKey = $state("fees");
+  let saveMsg = $state("");
+  let fees = $state({ registrationFee: 50000, rows: [], note: "" });
+  let editorText = $state("{}");
+  let listItems = $state([]);
+  const API = "http://localhost:4000";
+  const tabs = ["fees","about","academics","sports","admissions-info","admissions","donations"];
+  let token = $state("");
+  async function login() {
+    loginMsg = "Logging in...";
+    try {
+      const r = await fetch(`${API}/api/auth/login`, { method: "POST", headers: {"Content-Type":"application/json"}, credentials: "include", body: JSON.stringify({ email, password }) });
+      const d = await r.json();
+      if (!r.ok) { loginMsg = "❌ " + (d.message || "Login failed"); return; }
+      token = d.token || ""; localStorage.setItem("token", token);
+      loginMsg = "✅ Logged in"; loggedIn = true; await showTab("fees");
+    } catch(e) { loginMsg = "❌ Cannot reach backend"; }
+  }
+  function authHeaders() { return { "Content-Type":"application/json", "Authorization": `Bearer ${token || localStorage.getItem("token") || ""}` }; }
+  async function showTab(key) {
+    currentKey = key; saveMsg = ""; listItems = [];
+    if (key === "admissions" || key === "donations") { await loadList(key); return; }
+    const r = await fetch(`${API}/api/content/${key}`, { headers: { Authorization: `Bearer ${token}` } });
+    let data = await r.json();
+    if (key === "fees") {
+      fees = { registrationFee: data.registrationFee ?? 50000, rows: data.rows ?? [], note: data.note ?? "" };
+      if (!fees.rows.length) fees.rows = ["Baby","Top","P1","P2","P3","P4","P5","P6","P7"].map(c => ({ class: c, tuition: 0 }));
+    } else { editorText = JSON.stringify(data, null, 2); }
+  }
+  async function saveFees() {
+    saveMsg = "Saving...";
+    try {
+      const r = await fetch(`${API}/api/content/fees`, { method: "POST", headers: authHeaders(), credentials: "include", body: JSON.stringify(fees) });
+      const t = await r.text();
+      saveMsg = r.ok ? "✅ Saved! Go to homepage to check." : `❌ Save failed (${r.status}) ${t.slice(0,200)}`;
+    } catch(e) { saveMsg = "❌ Cannot reach backend: " + e.message; }
+  }
+  async function saveCurrent() {
+    let content; try { content = JSON.parse(editorText); } catch { saveMsg = "❌ Invalid JSON"; return; }
+    const r = await fetch(`${API}/api/content/${currentKey}`, { method: "POST", headers: authHeaders(), credentials: "include", body: JSON.stringify(content) });
+    saveMsg = r.ok ? "✅ Saved!" : "❌ Save failed";
+  }
+  async function loadList(type) {
+    const r = await fetch(`${API}/api/admin/${type}`, { headers: { Authorization: `Bearer ${token}` } });
+    const data = await r.json(); listItems = Array.isArray(data) ? data : [];
+  }
+  async function setStatus(type, id, status) {
+    const r = await fetch(`${API}/api/admin/${type}/${id}/status`, { method: "POST", headers: authHeaders(), credentials: "include", body: JSON.stringify({ status }) });
+    if (r.ok) loadList(type);
+  }
+  async function logout() { await fetch(`${API}/api/auth/logout`, { method: "POST", credentials: "include" }); loggedIn = false; token=""; localStorage.removeItem("token"); }
+</script>
+<header style="background:#1e3a8a;color:white;padding:16px;display:flex;justify-content:space-between"><div><h1>Triumph Christian School</h1><p>Director / Admin Dashboard</p></div>{#if loggedIn}<button onclick={logout} style="background:#f97316;color:white;padding:8px 12px;border-radius:6px;font-weight:bold">Logout</button>{/if}</header>
+<main style="max-width:900px;margin:0 auto;padding:16px">
+{#if !loggedIn}
+<section style="background:white;padding:16px;border-radius:8px"><h2>Login as Director</h2>
+<input bind:value={email} placeholder="Email" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:6px;margin-top:8px" />
+<input bind:value={password} type="password" placeholder="Password" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:6px;margin-top:8px" />
+<button onclick={login} style="background:#1e3a8a;color:white;padding:10px 16px;border-radius:6px;font-weight:bold;margin-top:8px">Login</button><p>{loginMsg}</p></section>
+{:else}
+<nav style="display:flex;flex-wrap:wrap;gap:8px">{#each tabs as t}<button onclick={() => showTab(t)} style="padding:8px 12px;border-radius:6px;border:1px solid #ccc;background:{currentKey===t?'#1e3a8a':'white'};color:{currentKey===t?'white':'black'}">{t}</button>{/each}</nav>
+<section style="background:white;padding:16px;border-radius:8px;margin-top:12px"><h2>Editing: {currentKey}</h2>
+{#if currentKey === "fees"}
+<label>Registration Fee (UGX)</label><input type="number" bind:value={fees.registrationFee} style="width:100%;padding:12px;border:1px solid #ccc;border-radius:6px;margin:8px 0" />
+{#each fees.rows as row, i}<div style="display:flex;gap:8px;margin-bottom:8px"><span style="width:80px;padding:12px">{row.class}</span><input type="number" bind:value={fees.rows[i].tuition} placeholder="Tuition" style="flex:1;padding:12px;border:1px solid #ccc;border-radius:6px" /></div>{/each}
+<label>Note</label><input bind:value={fees.note} placeholder="Note" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:6px;margin:8px 0" />
+<button onclick={saveFees} style="background:#f97316;color:white;padding:12px 20px;border-radius:6px;font-weight:bold">Save Fees</button><p>{saveMsg}</p>
+{:else if currentKey !== "admissions" && currentKey !== "donations"}
+<textarea bind:value={editorText} rows="16" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:6px;font-family:monospace;margin-top:8px"></textarea>
+<button onclick={saveCurrent} style="background:#f97316;color:white;padding:10px 16px;border-radius:6px;font-weight:bold;margin-top:8px">Save Changes</button><p>{saveMsg}</p>
+{:else}
+{#each listItems as it}<article style="border:1px solid #ddd;padding:12px;border-radius:6px;margin-bottom:8px">{#if currentKey === "admissions"}<b>{it.studentFirstName} {it.studentLastName}</b> - {it.applyingForClass} - <b>{it.status}</b><br/><button onclick={() => setStatus('admissions', it.id, 'accepted')} style="background:green;color:white;padding:6px 10px;border-radius:4px;margin-top:6px">Accept</button><button onclick={() => setStatus('admissions', it.id, 'rejected')} style="background:red;color:white;padding:6px 10px;border-radius:4px">Reject</button>{:else}<b>{it.donorName}</b> {it.donorEmail} - {it.currency} {it.amount} - <b>{it.paymentStatus}</b>{/if}</article>{:else}<p>No records yet</p>{/each}
+{/if}
+</section>
+{/if}
+</main>

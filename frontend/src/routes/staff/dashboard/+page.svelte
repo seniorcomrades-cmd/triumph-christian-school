@@ -33,7 +33,7 @@
 
   async function updateStatus(kind: 'admissions' | 'recruitment', id: number, status: string) {
     await fetch(`${API_BASE}/admin/${kind}/${id}/status`, {
-      method: 'PATCH',
+      method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
       body: JSON.stringify({ status }),
@@ -84,6 +84,7 @@
       </article>
     </dl>
 
+    <a href="/staff/dashboard/fees" class="px-5 py-2.5 rounded-lg text-sm font-bold bg-orange-500 text-white">School Fees</a>
     <nav aria-label="Dashboard sections" class="flex flex-wrap gap-3 border-b border-blue-200 pb-3">
       <button type="button" onclick={() => (activeTab = 'admissions')} class="px-5 py-2.5 rounded-lg text-sm font-bold transition {activeTab === 'admissions' ? 'bg-[#0B2545] text-white' : 'bg-white text-[#0B2545] hover:bg-blue-100'}">
         Student Admissions ({admissions.length})

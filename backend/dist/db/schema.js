@@ -57,3 +57,51 @@ export const donations = pgTable('donations', {
     paymentStatus: varchar('payment_status', { length: 20 }).notNull().default('pending'),
     createdAt: timestamp('created_at').defaultNow().notNull(),
 });
+export const eventApplications = pgTable('event_applications', {
+    id: serial('id').primaryKey(),
+    eventTitle: varchar('event_title', { length: 255 }).notNull(),
+    parentName: varchar('parent_name', { length: 255 }).notNull(),
+    childName: varchar('child_name', { length: 255 }).notNull(),
+    childClass: varchar('child_class', { length: 100 }).notNull(),
+    phone: varchar('phone', { length: 50 }).notNull(),
+    email: varchar('email', { length: 255 }),
+    message: text('message'),
+    documentUrl: text('document_url'),
+    status: statusEnum('status').default('pending'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+export const parentFeedback = pgTable('parent_feedback', {
+    id: serial('id').primaryKey(),
+    parentName: varchar('parent_name', { length: 255 }),
+    childClass: varchar('child_class', { length: 100 }),
+    rating: varchar('rating', { length: 10 }),
+    message: text('message').notNull(),
+    showOnWebsite: boolean('show_on_website').default(false),
+    status: varchar('status', { length: 50 }).default('pending'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+export const collaborations = pgTable('collaborations', {
+    id: serial('id').primaryKey(),
+    organisationName: varchar('organisation_name', { length: 255 }).notNull(),
+    contactPerson: varchar('contact_person', { length: 255 }).notNull(),
+    email: varchar('email', { length: 255 }).notNull(),
+    phone: varchar('phone', { length: 50 }).notNull(),
+    offerType: varchar('offer_type', { length: 255 }).notNull(),
+    message: text('message').notNull(),
+    documentUrl: text('document_url'),
+    status: statusEnum('status').default('pending'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+export const surveys = pgTable('surveys', {
+    id: serial('id').primaryKey(),
+    question: text('question').notNull(),
+    options: text('options').notNull(),
+    isActive: boolean('is_active').default(true),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+export const surveyVotes = pgTable('survey_votes', {
+    id: serial('id').primaryKey(),
+    surveyId: serial('survey_id').notNull(),
+    choice: varchar('choice', { length: 255 }).notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+});

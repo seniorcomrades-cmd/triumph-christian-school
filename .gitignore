@@ -7,3 +7,9 @@ build/
 .svelte-kit/
 *.log
 .DS_Store
+backend/cookies.txt
+backend/svelte
+frontend/.cloudflare/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

@@ -15,7 +15,7 @@ import argon2 from 'argon2';
 import { paymentRoutes } from './routes/payments.js';
 import { sendSchoolMail } from './services/mail.js';
 
-const { donations, studentAdmissions, recruitmentApplications, users } = schema;
+const { donations, studentAdmissions, recruitmentApplications, users, eventApplications, parentFeedback, collaborations, surveys, surveyVotes } = schema;
 
 const app = Fastify({ logger: true });
 await app.register(cors, {
@@ -101,7 +101,7 @@ app.get('/api/content/fees', async () => {
   return rows[0]?.content || { registrationFee: 50000, rows: [], note: "" };
 });
 
-app.put('/api/content/fees', { preHandler: requireStaff }, async (req, reply) => {
+app.post('/api/content/fees', { preHandler: requireStaff }, async (req, reply) => {
   const content = req.body as any;
   await db.execute(sql`CREATE TABLE IF NOT EXISTS site_content (key text PRIMARY KEY, title text, content jsonb NOT NULL DEFAULT '{}', updated_at timestamp DEFAULT now())`);
   await db.execute(sql`INSERT INTO site_content (key, title, content, updated_at) VALUES ('fees','School Fees', ${JSON.stringify(content)}::jsonb, NOW()) ON CONFLICT (key) DO UPDATE SET content = EXCLUDED.content, updated_at = NOW()`);
@@ -179,6 +179,14 @@ app.post('/api/recruitment', async (req, reply) => {
   }
 });
 
+
+// --- Create new tables if not exists ---
+await db.execute(sql`CREATE TABLE IF NOT EXISTS event_applications (id serial PRIMARY KEY, event_title varchar(255) NOT NULL, parent_name varchar(255) NOT NULL, child_name varchar(255) NOT NULL, child_class varchar(100) NOT NULL, phone varchar(50) NOT NULL, email varchar(255), message text, document_url text, status text DEFAULT 'pending', created_at timestamp DEFAULT now() NOT NULL)`);
+await db.execute(sql`CREATE TABLE IF NOT EXISTS parent_feedback (id serial PRIMARY KEY, parent_name varchar(255), child_class varchar(100), rating varchar(10), message text NOT NULL, show_on_website boolean DEFAULT false, status varchar(50) DEFAULT 'pending', created_at timestamp DEFAULT now() NOT NULL)`);
+await db.execute(sql`CREATE TABLE IF NOT EXISTS collaborations (id serial PRIMARY KEY, organisation_name varchar(255) NOT NULL, contact_person varchar(255) NOT NULL, email varchar(255) NOT NULL, phone varchar(50) NOT NULL, offer_type varchar(255) NOT NULL, message text NOT NULL, document_url text, status text DEFAULT 'pending', created_at timestamp DEFAULT now() NOT NULL)`);
+await db.execute(sql`CREATE TABLE IF NOT EXISTS surveys (id serial PRIMARY KEY, question text NOT NULL, options text NOT NULL, is_active boolean DEFAULT true, created_at timestamp DEFAULT now() NOT NULL)`);
+await db.execute(sql`CREATE TABLE IF NOT EXISTS survey_votes (id serial PRIMARY KEY, survey_id integer NOT NULL, choice varchar(255) NOT NULL, created_at timestamp DEFAULT now() NOT NULL)`);
+
 // --- Giving ---
 app.post('/api/giving', async (req, reply) => {
   const body = req.body as any;
@@ -201,12 +209,69 @@ app.post('/api/giving', async (req, reply) => {
   }
 });
 
+
+// --- Event Applications (public) ---
+app.post('/api/event-applications', async (req, reply) => {
+  const body = req.body as any;
+  try {
+    const [row] = await db.insert(eventApplications).values({ eventTitle: body.eventTitle || body.event || 'General Event', parentName: body.parentName, childName: body.childName, childClass: body.childClass, phone: body.phone, email: body.email ?? null, message: body.message ?? null, documentUrl: body.documentUrl ?? body.document_url ?? null }).returning();
+    return { ok: true, id: row.id };
+  } catch (err: any) { req.log.error(err); return reply.status(400).send({ message: err.message || 'Event application failed' }); }
+});
+// --- Parent Feedback (public) ---
+app.post('/api/feedback', async (req, reply) => {
+  const body = req.body as any;
+  try {
+    const [row] = await db.insert(parentFeedback).values({ parentName: body.parentName ?? null, childClass: body.childClass ?? null, rating: String(body.rating ?? ''), message: body.message }).returning();
+    return { ok: true, id: row.id };
+  } catch (err: any) { req.log.error(err); return reply.status(400).send({ message: err.message || 'Feedback failed' }); }
+});
+app.get('/api/feedback/public', async () => {
+  return db.select().from(parentFeedback).where(eq(parentFeedback.showOnWebsite, true)).orderBy(desc(parentFeedback.createdAt));
+});
+// --- Collaborations (public) ---
+app.post('/api/collaborations', async (req, reply) => {
+  const body = req.body as any;
+  try {
+    const [row] = await db.insert(collaborations).values({ organisationName: body.organisationName, contactPerson: body.contactPerson, email: body.email, phone: body.phone, offerType: body.offerType, message: body.message, documentUrl: body.documentUrl ?? null }).returning();
+    return { ok: true, id: row.id };
+  } catch (err: any) { req.log.error(err); return reply.status(400).send({ message: err.message || 'Collaboration failed' }); }
+});
+// --- Surveys (public) ---
+app.get('/api/surveys/active', async () => {
+  const rows = await db.select().from(surveys).where(eq(surveys.isActive, true)).orderBy(desc(surveys.createdAt));
+  return rows;
+});
+app.post('/api/surveys/:id/vote', async (req: any, reply: any) => {
+  try {
+    const [row] = await db.insert(surveyVotes).values({ surveyId: Number(req.params.id), choice: req.body.choice }).returning();
+    return { ok: true, id: row.id };
+  } catch (err: any) { return reply.status(400).send({ message: 'Vote failed' }); }
+});
+app.get('/api/surveys/:id/results', async (req: any) => {
+  const rows = await db.select().from(surveyVotes).where(eq(surveyVotes.surveyId, Number(req.params.id)));
+  const counts: any = {}; rows.forEach((r: any)=>{ counts[r.choice]=(counts[r.choice]||0)+1; });
+  return { counts, total: rows.length };
+});
+
 // --- Admin: View All ---
 app.get('/api/admin/admissions', { preHandler: [requireStaff] }, async () => {
   return db.select().from(studentAdmissions).orderBy(desc(studentAdmissions.createdAt));
 });
 app.get('/api/admin/recruitment', { preHandler: [requireStaff] }, async () => {
   return db.select().from(recruitmentApplications).orderBy(desc(recruitmentApplications.createdAt));
+});
+app.get('/api/admin/event-applications', { preHandler: [requireStaff] }, async () => {
+  return db.select().from(eventApplications).orderBy(desc(eventApplications.createdAt));
+});
+app.get('/api/admin/feedback', { preHandler: [requireStaff] }, async () => {
+  return db.select().from(parentFeedback).orderBy(desc(parentFeedback.createdAt));
+});
+app.get('/api/admin/collaborations', { preHandler: [requireStaff] }, async () => {
+  return db.select().from(collaborations).orderBy(desc(collaborations.createdAt));
+});
+app.get('/api/admin/surveys', { preHandler: [requireStaff] }, async () => {
+  return db.select().from(surveys).orderBy(desc(surveys.createdAt));
 });
 app.get('/api/admin/donations', { preHandler: [requireStaff] }, async () => {
   return db.select().from(donations).orderBy(desc(donations.createdAt));
@@ -217,7 +282,7 @@ const statusUpdateSchema = z.object({
   status: z.enum(['pending', 'under_review', 'interview_scheduled', 'accepted', 'rejected']),
 });
 
-app.patch(
+app.post(
   '/api/admin/admissions/:id/status',
   { preHandler: [requireStaff] },
   async (req: any, reply: any) => {
@@ -232,7 +297,7 @@ app.patch(
   }
 );
 
-app.patch(
+app.post(
   '/api/admin/recruitment/:id/status',
   { preHandler: [requireStaff] },
   async (req: any, reply: any) => {
@@ -247,10 +312,56 @@ app.patch(
   }
 );
 
+
+app.post('/api/admin/event-applications/:id/status', { preHandler: [requireStaff] }, async (req: any, reply: any) => {
+  const parsed = statusUpdateSchema.parse(req.body);
+  const [u] = await db.update(eventApplications).set({ status: parsed.status }).where(eq(eventApplications.id, Number(req.params.id))).returning();
+  if(!u) return reply.status(404).send({ message: 'Not found' }); return u;
+});
+app.post('/api/admin/collaborations/:id/status', { preHandler: [requireStaff] }, async (req: any, reply: any) => {
+  const parsed = statusUpdateSchema.parse(req.body);
+  const [u] = await db.update(collaborations).set({ status: parsed.status }).where(eq(collaborations.id, Number(req.params.id))).returning();
+  if(!u) return reply.status(404).send({ message: 'Not found' }); return u;
+});
+app.post('/api/admin/feedback/:id/toggle-show', { preHandler: [requireStaff] }, async (req: any, reply: any) => {
+  const [cur] = await db.select().from(parentFeedback).where(eq(parentFeedback.id, Number(req.params.id)));
+  if(!cur) return reply.status(404).send({ message: 'Not found' });
+  const [u] = await db.update(parentFeedback).set({ showOnWebsite: !cur.showOnWebsite }).where(eq(parentFeedback.id, Number(req.params.id))).returning();
+  return u;
+});
+app.post('/api/admin/surveys', { preHandler: [requireStaff] }, async (req: any, reply: any) => {
+  const body = req.body as any;
+  try {
+    const [row] = await db.insert(surveys).values({ question: body.question, options: JSON.stringify(body.options || []), isActive: body.isActive ?? true }).returning();
+    return { ok: true, id: row.id };
+  } catch (err: any) { return reply.status(400).send({ message: 'Survey create failed' }); }
+});
+
 // --- Staff Logout ---
 app.post('/api/auth/logout', async (_req, reply) => {
   reply.clearCookie('tcs_token', { path: '/' });
   return { ok: true };
+});
+
+
+// --- GENERIC CMS - Director can change ANY section ---
+app.get('/api/content/:key', async (req) => {
+  const { key } = req.params as { key: string };
+  await db.execute(sql`CREATE TABLE IF NOT EXISTS site_content (key text PRIMARY KEY, title text, content jsonb NOT NULL DEFAULT '{}', updated_at timestamp DEFAULT now())`);
+  const rows: any = await db.execute(sql`SELECT content FROM site_content WHERE key=${key}`);
+  return rows[0]?.content || {};
+});
+app.post('/api/content/:key', { preHandler: requireStaff }, async (req) => {
+  const { key } = req.params as { key: string };
+  const content = req.body as any;
+  await db.execute(sql`CREATE TABLE IF NOT EXISTS site_content (key text PRIMARY KEY, title text, content jsonb NOT NULL DEFAULT '{}', updated_at timestamp DEFAULT now())`);
+  await db.execute(sql`INSERT INTO site_content (key, title, content, updated_at) VALUES (${key}, ${key}, ${JSON.stringify(content)}::jsonb, NOW()) ON CONFLICT (key) DO UPDATE SET content = EXCLUDED.content, updated_at = NOW()`);
+  return content;
+});
+app.get('/api/admin/content', { preHandler: requireStaff }, async () => {
+  await db.execute(sql`CREATE TABLE IF NOT EXISTS site_content (key text PRIMARY KEY, title text, content jsonb NOT NULL DEFAULT '{}', updated_at timestamp DEFAULT now())`);
+  const rows: any = await db.execute(sql`SELECT key, title, content, updated_at FROM site_content ORDER BY key`);
+  return rows;
 });
 
 // --- Start ---

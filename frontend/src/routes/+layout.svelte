@@ -11,7 +11,7 @@
       <a href="mailto:info@triumphchristianschool.org" class="hidden md:inline hover:text-orange-400">
         info@triumphchristianschool.org
       </a>
-      <a href="/volunteers" class="hover:text-orange-400 transition">Volunteers &amp; Careers</a>
+      <a href="/careers" class="hover:text-white">Careers</a></li><li><a href="/volunteers" class="hover:text-orange-400 transition">Volunteers &amp; Careers</a>
       <a href="/staff/login" class="text-blue-300 hover:text-white transition">Staff Portal</a>
     </li>
   </ul>
@@ -76,7 +76,7 @@
         <li><a href="/#christian-values" class="block py-1 hover:text-orange-400">Christian Values</a></li>
         <li><a href="/#academics" class="block py-1 hover:text-orange-400">Academics (Kindergarten–P7)</a></li>
         <li><a href="/#sports-arts" class="block py-1 hover:text-orange-400">Sports, Arts &amp; Clubs</a></li>
-        <li><a href="/volunteers" class="block py-1 hover:text-orange-400">Volunteers &amp; Internships</a></li>
+        <li><a href="/careers" class="hover:text-white">Careers</a></li><li><a href="/volunteers" class="block py-1 hover:text-orange-400">Volunteers &amp; Internships</a></li>
         <li class="pt-2 flex gap-3">
           <a href="/admissions" class="flex-1 text-center py-2.5 rounded bg-orange-500 text-white font-bold">
             Apply Online
@@ -109,7 +109,7 @@
         <li><a href="/admissions" class="hover:text-white">Online Student Application</a></li>
         <li><a href="/admissions#tuition" class="hover:text-white">Local (UGX) &amp; International (USD) Fees</a></li>
         <li><a href="/giving" class="hover:text-white">Sponsor a Child</a></li>
-        <li><a href="/volunteers" class="hover:text-white">Volunteer, Intern &amp; Teaching Jobs</a></li>
+        <li><a href="/careers" class="hover:text-white">Careers</a></li><li><a href="/volunteers" class="hover:text-white">Volunteer, Intern &amp; Teaching Jobs</a></li>
       </ul>
     </nav>
 
