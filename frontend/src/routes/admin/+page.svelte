@@ -1,11 +1,13 @@
 <script>
   import { onMount } from 'svelte';
-  let API = 'http://localhost:4000';
+  let API = typeof window !== 'undefined' && window.location.hostname === 'localhost'
+  ? 'http://localhost:4000'
+  : 'https://triumph-christian-school.onrender.com';
   let email = $state('director@triumphchristianschool.org');
   let password = $state('');
   let token = $state(typeof localStorage !== 'undefined' ? (localStorage.getItem('token') || '') : '');
   let loggedIn = $state(!!token);
-  let tabs = ['home','about','academics','sports','fees','admissions-info','contact','photos','documents','news','events','staff','testimonials','admissions','recruitment','donations','event-applications','feedback','collaborations','surveys','faqs','tenders'];
+  let tabs = ['settings','hero','triumph','home','about','academics','sports','fees','admissions-info','contact','photos','documents','news','events','staff','testimonials','admissions','recruitment','donations','event-applications','feedback','collaborations','surveys','faqs','tenders'];
   let currentKey = $state('home');
   let fees = $state({ registrationFee: 0, rows: [], note: '' });
   let content = $state({});
@@ -60,7 +62,11 @@
       } else {
         const r = await fetch(`${API}/api/content/${currentKey}`, { headers: authHeaders(), credentials:'include' });
         const d = await r.json().catch(()=>({}));
-        content = (d && typeof d==='object' && !Array.isArray(d)) ? d : { title:'', text:'' };
+        let raw = (d && typeof d==='object' && !Array.isArray(d)) ? (d.content || d.data || d) : { title:'', text:'' };
+        content = raw;
+        if(currentKey==='settings' && !content.phone && !content.email){ content = { phone:'', whatsapp:'', email:'', address:'' }; }
+        if(currentKey==='hero' && !Array.isArray(content.slides)){ content = { slides: [{title:'Welcome to Triumph Christian School',sub:'Faith • Excellence • Character — Kampala'},{title:'Joyful Learning from the Start',sub:'Kindergarten — where love for learning begins'},{title:'Confidence in Every Child',sub:'Primary — talent, discipline & teamwork'},{title:'Creativity on Display',sub:'Crafts Exhibition — hands that create'},{title:'Grounded in Faith',sub:'Chapel — worship, values & community'},{title:'A School That Prays Together',sub:'Weekly chapel service with our chaplaincy'}] }; }
+        if(currentKey==='triumph' && !Array.isArray(content.cards)){ content = { cards: [{t:'Kindergarten',d:'Play, dance, phonics & faith-filled beginnings.'},{t:'Exhibition',d:'Hands-on learning on display — crafts, food & pupil projects.'},{t:'Chapel Service',d:'Weekly worship with our chaplaincy, prayer & the Word.'},{t:'Creativity',d:'Art, crafts & hands-on exhibitions.'},{t:'Sports & Games',d:'Volleyball with visiting coach, Football, teamwork, fitness & confidence on the field.'},{t:'Dance & Joy',d:'Music, dance & happy beginnings in colour.'}] }; }
         if(Object.keys(content).length===0){ content = { title:'', text:'' }; }
       }
     }catch(e){ msg='Could not load - check Backend is running'; }
@@ -225,9 +231,27 @@
   {:else if currentKey==='donations'}
     <p><small>Donations are view-only.</small></p>
     {#each items as it}<article><h3>{it.donorName || 'Donor'}</h3><p>{it.amount} {it.currency || 'UGX'} — {it.paymentStatus || it.status || ''}</p><p><small>{it.donorEmail || ''} • {it.purpose || ''} • Ref: {it.paymentReference || ''}</small></p></article>{:else}<p>No donations yet.</p>{/each}
+  {:else if currentKey==='settings'}
+    <fieldset><legend>School Contact — This Replaces The Old Phone Number Everywhere</legend>
+    <label>Phone — parents will call this <input bind:value={content.phone} placeholder="e.g. +256 772 123 456" /></label>
+    <label>WhatsApp Number <input bind:value={content.whatsapp} placeholder="e.g. 256772123456" /></label>
+    <label>Email <input bind:value={content.email} placeholder="e.g. info@triumphchristianschool.org" /></label>
+    <label>School Address / Location <textarea rows="2" bind:value={content.address} placeholder="e.g. Kampala, Uganda"></textarea></label>
+    </fieldset>
+    <p><button on:click={saveContent} disabled={saving}>{saving?'Saving...':'Save Settings ✅'}</button></p>
+  {:else if currentKey==='hero'}
+    <fieldset><legend>Hero Slides — Big Words On Top Of Homepage Photos (Photos Stay The Same)</legend>
+    {#each (content.slides||[]) as s, i}<article><h3>Slide {i+1}</h3><label>Big Title <input bind:value={s.title} /></label><label>Small Subtitle <input bind:value={s.sub} /></label></article>{/each}
+    </fieldset>
+    <p><button on:click={saveContent} disabled={saving}>{saving?'Saving...':'Save Hero ✅'}</button></p>
+  {:else if currentKey==='triumph'}
+    <fieldset><legend>Life At Triumph — 6 Cards (Photos Stay The Same)</legend>
+    {#each (content.cards||[]) as c, i}<article><h3>Card {i+1}</h3><label>Card Title <input bind:value={c.t} /></label><label>Card Text <textarea rows="2" bind:value={c.d}></textarea></label></article>{/each}
+    </fieldset>
+    <p><button on:click={saveContent} disabled={saving}>{saving?'Saving...':'Save Life At Triumph ✅'}</button></p>
   {:else}
     {#each Object.keys(content) as key}
-      {#if typeof content[key]==='string'}<label>{pretty(key)} {#if content[key].length>80}<textarea rows="4" bind:value={content[key]}></textarea>{:else}<input bind:value={content[key]} />{/if}</label>
+      {#if typeof content[key]==='string'}<label>{pretty(key)} {#if key==='text' || key==='description' || key==='body'}<textarea rows="6" style="width:100%" bind:value={content[key]} placeholder="Write as much as you want - no limit"></textarea>{:else if content[key].length>80}<textarea rows="4" bind:value={content[key]}></textarea>{:else}<input bind:value={content[key]} />{/if}</label>
       {:else if typeof content[key]==='number'}<label>{pretty(key)} <input type="number" bind:value={content[key]} /></label>
       {:else if typeof content[key]==='boolean'}<label>{pretty(key)} <select bind:value={content[key]}><option value={true}>Yes</option><option value={false}>No</option></select></label>
       {:else if Array.isArray(content[key])}<label>{pretty(key)} — one per line</label><textarea rows="4" value={(content[key]||[]).join('\n')} on:input={(e)=>content[key]=e.target.value.split('\n')}></textarea>

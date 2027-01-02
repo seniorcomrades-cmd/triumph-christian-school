@@ -32,7 +32,7 @@
     </a>
 
     <ul class="hidden lg:flex items-center gap-7 text-sm font-semibold">
-      <li><a href="/#about" class="hover:text-orange-400 transition">About Us</a></li>
+      <li class="relative"><details class="group"><summary class="cursor-pointer hover:text-orange-400 transition list-none">About Us ▾</summary><ul class="absolute left-0 top-full mt-2 w-64 bg-blue-950 border border-white/10 rounded-xl shadow-xl p-2 z-50"><li><a href="/about/history-purpose" class="block px-3 py-2 rounded-lg hover:bg-white/10">History &amp; Purpose</a></li><li><a href="/about/headteacher-message" class="block px-3 py-2 rounded-lg hover:bg-white/10">Message from the Head Teacher</a></li><li><a href="/about/history-purpose" class="block px-3 py-2 rounded-lg hover:bg-white/10">Message from the Director</a></li></ul></details></li>
       <li><a href="/#christian-values" class="hover:text-orange-400 transition">Christian Values</a></li>
       <li><a href="/#academics" class="hover:text-orange-400 transition">Academics (UNEB)</a></li>
       <li><a href="/#sports-arts" class="hover:text-orange-400 transition">Sports, Arts &amp; Clubs</a></li>
@@ -72,7 +72,7 @@
   {#if mobileMenuOpen}
     <nav aria-label="Mobile navigation" class="lg:hidden bg-[#0B2545] border-t border-blue-800 px-6 py-4">
       <ul class="space-y-3 text-sm font-semibold">
-        <li><a href="/#about" class="block py-1 hover:text-orange-400">About Us &amp; Safety</a></li>
+        <li><a href="/about/history-purpose" class="block py-1 hover:text-orange-400">History &amp; Purpose</a></li><li><a href="/about/headteacher-message" class="block py-1 hover:text-orange-400">Message from the Head Teacher</a></li><li><a href="/about/history-purpose" class="block py-1 hover:text-orange-400">Message from the Director</a></li>
         <li><a href="/#christian-values" class="block py-1 hover:text-orange-400">Christian Values</a></li>
         <li><a href="/#academics" class="block py-1 hover:text-orange-400">Academics (Kindergarten–P7)</a></li>
         <li><a href="/#sports-arts" class="block py-1 hover:text-orange-400">Sports, Arts &amp; Clubs</a></li>
@@ -117,7 +117,7 @@
       <h2 class="text-orange-400 font-bold uppercase text-xs tracking-wider mb-3">School Offices</h2>
       <ul class="space-y-2 text-xs text-blue-200">
         <li>Director (Luke Muhwezi): <a href="mailto:director@triumphchristianschool.org" class="text-white hover:underline">director@triumphchristianschool.org</a></li>
-        <li>Headteacher (Kuarimpa Prosy): <a href="mailto:headteacher@triumphchristianschool.org" class="text-white hover:underline">headteacher@triumphchristianschool.org</a></li>
+        <li>Headteacher (Kyarimpa Prosy): <a href="mailto:headteacher@triumphchristianschool.org" class="text-white hover:underline">headteacher@triumphchristianschool.org</a></li>
         <li>Admissions: <a href="mailto:admissions@triumphchristianschool.org" class="text-white hover:underline">admissions@triumphchristianschool.org</a></li>
         <li>Volunteers: <a href="mailto:volunteer@triumphchristianschool.org" class="text-white hover:underline">volunteer@triumphchristianschool.org</a></li>
       </ul>

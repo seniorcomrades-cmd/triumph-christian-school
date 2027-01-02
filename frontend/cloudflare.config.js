@@ -1,5 +1,9 @@
-export default {
-  name: "triumph-christian-school",
-  compatibility_date: "2025-01-01",
-  compatibility_flags: ["nodejs_compat"]
-}
+import { defineConfig } from "cf/config";
+
+export default defineConfig({
+  worker: {
+    name: "triumph-christian-school",
+    compatibilityDate: "2026-12-17",
+    compatibilityFlags: ["nodejs_compat"]
+  }
+});

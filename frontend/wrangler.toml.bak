@@ -1,0 +1,5 @@
+name = "triumph-christian-school"
+compatibility_date = "2026-12-17"
+compatibility_flags = ["nodejs_compat"]
+main = "worker-bundle/index.js"
+assets = { directory = "worker-assets" }

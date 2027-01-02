@@ -143,7 +143,7 @@
         Student Admission Application Form
       </h2>
       <p class="text-sm text-slate-600 mt-1">
-        Reviewed directly by Headteacher <strong>Kuarimpa Prosy</strong> and our Admissions Office (<a href="mailto:admissions@triumphchristianschool.org" class="text-[#1D4E89] underline">admissions@triumphchristianschool.org</a>).
+        Reviewed directly by Headteacher <strong>Kyarimpa Prosy</strong> and our Admissions Office (<a href="mailto:admissions@triumphchristianschool.org" class="text-[#1D4E89] underline">admissions@triumphchristianschool.org</a>).
       </p>
     </header>
 

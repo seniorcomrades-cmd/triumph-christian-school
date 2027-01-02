@@ -70,7 +70,7 @@
       <aside role="status" class="p-6 rounded-2xl bg-blue-50 border-2 border-[#1D4E89] space-y-2">
         <h3 class="text-xl font-extrabold text-[#0B2545]">Application Received!</h3>
         <p class="text-sm text-slate-700">
-          Thank you, <strong>{fullName}</strong>. Our leadership team (Director Luke Muhwezi &amp; Headteacher Kuarimpa Prosy) will review your application and contact you at <strong>{email}</strong>.
+          Thank you, <strong>{fullName}</strong>. Our leadership team (Director Luke Muhwezi &amp; Headteacher Kyarimpa Prosy) will review your application and contact you at <strong>{email}</strong>.
         </p>
       </aside>
     {:else}
