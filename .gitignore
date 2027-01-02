@@ -13,3 +13,10 @@ frontend/.cloudflare/
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
+frontend/worker-bundle/
+frontend/.cloudflare/
+frontend/.svelte-kit/
+frontend/build/
+backend/dist/
+backend/node_modules/
+frontend/node_modules/
